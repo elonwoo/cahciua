@@ -36,7 +36,7 @@
     "ffprobe-static": "^3.1.0",
     "immer": "^10.1.1",
     "jsonrepair": "^3.14.0",
-    "lottie-frame": "^1.1.0",
+    "lottie.js": "^0.6.0",
     "markdown-it": "^14.1.1",
     "markdown-it-math-loose": "^4.1.1",
     "reflect-metadata": "^0.2.2",
@@ -49,9 +49,6 @@
   "pnpm": {
     "overrides": {
       "esbuild": "^0.24.0"
-    },
-    "patchedDependencies": {
-      "lottie-frame": "patches/lottie-frame.patch"
     }
   },
   "devDependencies": {

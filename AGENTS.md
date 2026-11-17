@@ -19,7 +19,7 @@ See `docs/dcp-design.md` for rationale and data flow.
 
 ## Technology
 
-Node >=22, TypeScript, pnpm, teleproto, better-sqlite3 + Drizzle, Immer, alien-signals, Valibot, `@velin-dev/core`, `@guiiai/logg`, tsyringe (factory registration only), Vitest, sharp, ffmpeg-static, ffprobe-static, and lottie-frame. lottie-frame requires system `libpng-dev` and `librlottie-dev`.
+Node >=22, TypeScript, pnpm, teleproto, better-sqlite3 + Drizzle, Immer, alien-signals, Valibot, `@velin-dev/core`, `@guiiai/logg`, tsyringe (factory registration only), Vitest, sharp, ffmpeg-static, ffprobe-static, and lottie.js.
 
 ## Commands
 

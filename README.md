@@ -41,7 +41,7 @@ Moderation stays silent when cleanup succeeds and on expected non-actions such a
 
 ## Setup
 
-Requirements: Node.js >=22, pnpm, `libpng-dev`, and `librlottie-dev`.
+Requirements: Node.js >=22 and pnpm.
 
 ```bash
 pnpm install

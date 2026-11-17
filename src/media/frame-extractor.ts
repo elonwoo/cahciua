@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 
+import { parse, png } from 'lottie.js';
 import sharp from 'sharp';
 
 const execFileAsync = promisify(execFile);
@@ -148,7 +149,7 @@ const extractVideoFrames = async (buffer: Buffer, maxFrames: number): Promise<{ 
   }
 };
 
-// --- TGS (Lottie) extraction via lottie-frame ---
+// --- TGS (Lottie) extraction via lottie.js ---
 
 const extractTgsFrames = async (buffer: Buffer, maxFrames: number): Promise<{ frames: Buffer[]; frameTimestamps?: number[] }> => {
   const lottieJson = gunzipSync(buffer);
@@ -161,8 +162,7 @@ const extractTgsFrames = async (buffer: Buffer, maxFrames: number): Promise<{ fr
   };
   const inPoint = numberField('ip');
   const outPoint = numberField('op');
-  // rlottie exposes valid frame indices as 0..totalFrame()-1. Lottie `op` may be
-  // fractional; rounding can select `totalFrame()` itself and crash native export.
+  // Valid composition frames are ip..op-1. Lottie `op` may be fractional.
   const totalFrames = Math.max(1, Math.floor(outPoint - inPoint));
   const width = numberField('w');
   const height = numberField('h');
@@ -172,18 +172,15 @@ const extractTgsFrames = async (buffer: Buffer, maxFrames: number): Promise<{ fr
 
   const indices = pickFrameIndices(totalFrames, maxFrames);
 
-  // lottie-frame is a CJS native addon
-  const { exportFrame } = await import('lottie-frame');
+  const animation = parse(lottieJson.toString('utf-8'));
 
   const frames = await Promise.all(indices.map(async frameIdx => {
-    // lottie-frame uses 0-based absolute frame indices (not Lottie's ip..op range)
-    const png: Buffer = await exportFrame(lottieJson, {
-      frame: frameIdx,
+    // lottie.js evaluates absolute composition frames, so offset by `ip`.
+    const pngBytes = await png(animation, inPoint + frameIdx, {
       width: Math.min(width, FRAME_MAX_EDGE),
       height: Math.min(height, FRAME_MAX_EDGE),
-      quality: 80,
     });
-    return await resizeFrame(png);
+    return await resizeFrame(Buffer.from(pngBytes));
   }));
 
   const frameTimestamps = indices.map(i => i / fps);

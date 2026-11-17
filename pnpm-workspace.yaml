@@ -5,7 +5,6 @@ onlyBuiltDependencies:
   - es5-ext
   - esbuild
   - ffmpeg-static
-  - lottie-frame
   - sharp
   - unrs-resolver
   - utf-8-validate
