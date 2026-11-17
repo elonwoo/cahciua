@@ -1,0 +1,27 @@
+# Build context exclusions shared by bot.Dockerfile and runtime.Dockerfile.
+# Runtime state (config.yaml, data/, prompts/) is bind-mounted, never baked in.
+
+# Dependencies and build output
+node_modules
+dist
+coverage
+.eslintcache
+
+# Version control and OS noise
+.git
+.DS_Store
+
+# Local runtime state and secrets
+data
+prompts
+config.yaml
+contacts.json
+*.db
+*.db-*
+.env
+.env.local
+.env.*
+
+# Documentation
+docs
+*.md
