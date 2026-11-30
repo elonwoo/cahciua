@@ -2,6 +2,7 @@ name: cahciua
 
 services:
   bot:
+    image: cahciua-bot:latest
     build:
       context: .
       dockerfile: bot.Dockerfile
@@ -23,6 +24,7 @@ services:
         max-file: '3'
 
   cahciua-runtime:
+    image: cahciua-sandbox:latest
     build:
       context: .
       dockerfile: runtime.Dockerfile

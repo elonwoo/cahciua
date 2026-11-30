@@ -72,21 +72,24 @@ pnpm build
 
 ## Container Deployment
 
-`compose.yaml` runs the bot and its SSH sandbox on a private network. The sandbox is reachable only as `cahciua-runtime`; the bot's shell/write/read tools dispatch into it through `scripts/vm.sh`. Prepare these on the host:
+`compose.yaml` runs the bot and its SSH sandbox on a private network. The sandbox is reachable only as `cahciua-runtime`; the bot's shell/write/read tools dispatch into it through `scripts/vm.sh`, which is baked into the bot image. Images are built on a workstation for `linux/amd64` and copied to the server, so the server holds only deployment files:
 
 ```text
+compose.yaml
 config.yaml            # mounted read-only
 prompts/               # mounted read-only, including deployment-local files
-data/                  # database, userbot session, background task output, sandbox home
-keys/id_ed25519        # private key the bot uses to reach the sandbox
-keys/id_ed25519.pub    # installed as the sandbox's authorized key
+data/                  # database, session, task output, sandbox home, runtime keys
+.env                   # CAHCIUA_KEYS=./data/runtime-ssh
 ```
+
+Build and ship from the source checkout:
 
 ```bash
-docker compose up -d --build
+docker compose build
+docker save cahciua-bot:latest cahciua-sandbox:latest | gzip -1 | ssh <host> 'gunzip | docker load'
 ```
 
-Mount locations are overridable with `CAHCIUA_CONFIG`, `CAHCIUA_PROMPTS`, `CAHCIUA_DATA`, and `CAHCIUA_KEYS`. The service images target `linux/amd64`.
+On the server, `docker compose up -d` recreates containers from the loaded images and never reads the build context. Mount locations are overridable with `CAHCIUA_CONFIG`, `CAHCIUA_PROMPTS`, `CAHCIUA_DATA`, and `CAHCIUA_KEYS`. Both images target `linux/amd64`.
 
 Configuration is YAML-first. `CONFIG_PATH` may select a different file; `CONTACTS_PATH` may select a contact-name mapping. For an Anthropic Messages model, set `anthropicBetas` to the exact beta identifiers required by the selected features:
 
