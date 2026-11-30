@@ -51,9 +51,6 @@ const startManager = async (userbot: UserbotClient, archivedTop: number | undefi
     initialChatIds: [chatId],
     loadArchivedTopMessageId: () => archivedTop,
     imageToTextResolvers: new Map(),
-    animationToTextResolvers: new Map(),
-    animationMaxFrames: new Map(),
-    customEmojiToTextResolvers: new Map(),
   }, { bot, userbot }, logger);
   manager.onMessage(msg => committed.push(msg));
   await manager.start();

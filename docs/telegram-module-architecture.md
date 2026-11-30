@@ -13,8 +13,6 @@ manager.ts
         +--> live-handlers.ts --> event-sink.ts --> Pipeline --> DriverInputBus
         |
         +<-- driver-hooks.ts <-- Driver tools
-        |
-        +--> post-startup.ts (historical media work)
 ```
 
 - `bot.ts`: bot authentication, outbound actions, bot-limited ingress fallback.
@@ -24,7 +22,6 @@ manager.ts
 - `live-handlers.ts`: canonical/message-store side-effect ordering for live updates.
 - `event-sink.ts`: canonical persistence plus configured-chat publication boundary.
 - `driver-hooks.ts`: sends, reactions, downloads, and synthetic self-events.
-- `post-startup.ts`: animation hash and custom-emoji backfills.
 - `moderation.ts`: chat/user protection rules, current-state checks, and independent ban/deletion execution.
 - `moderation-api.ts`: bot-only MTProto moderation calls.
 - `../db/moderation.ts`: sender lookup and distinct message-ID queries against the existing archive.
@@ -56,7 +53,7 @@ Unconfigured chats always retain the canonical/platform archive but never hydrat
 
 ## Blocking Transforms
 
-Bot and userbot capture ingress timestamps when the raw teleproto update arrives. Userbot re-fetches are serialized per chat; metadata, image, animation, and custom-emoji transforms then run through the manager's ordered queue. Later transforms may finish early but cannot commit past an unresolved head.
+Bot and userbot capture ingress timestamps when the raw teleproto update arrives. Userbot re-fetches are serialized per chat; metadata and image transforms then run through the manager's ordered queue. Later transforms may finish early but cannot commit past an unresolved head.
 
 Transform failures are retried and keep the queue blocked. Do not replace this with timeout fallback or empty alt text.
 

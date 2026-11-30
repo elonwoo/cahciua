@@ -55,8 +55,6 @@ describe('createCompactionController', () => {
         compaction: { maxContextEstTokens: 1, workingWindowEstTokens: 1 },
         probe: { model: { apiBaseUrl: 'mock', apiKey: 'key', model: 'probe', apiFormat: 'openai-chat' } },
         imageToText: { enabled: false, maxConcurrency: 1 },
-        animationToText: { enabled: false, maxFrames: 1, maxConcurrency: 1 },
-        customEmojiToText: { enabled: false, maxFrames: 1, maxConcurrency: 1 },
         tools: { banSpammer: false, bash: { backgroundThresholdSec: 10 } },
       },
       context: rendered,

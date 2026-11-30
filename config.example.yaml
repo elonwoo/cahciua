@@ -78,18 +78,6 @@ chats:
       model: "primary"
       maxConcurrency: 3
 
-    animationToText:
-      enabled: false
-      model: "primary"
-      maxFrames: 5
-      maxConcurrency: 3
-
-    customEmojiToText:
-      enabled: false
-      model: "primary"
-      maxFrames: 5
-      maxConcurrency: 3
-
     tools:
       # Enable per chat only; moderation policy belongs in that chat's systemFiles.
       banSpammer: false

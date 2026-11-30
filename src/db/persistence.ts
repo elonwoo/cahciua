@@ -5,7 +5,6 @@ import { codec } from './codec';
 import { backgroundTasks, compactions, events, imageAltTexts, messages, probeResponsesV2, turnResponsesV2, users } from './schema';
 import { contentToPlainText } from '../adaptation';
 import type {
-  CanonicalAttachment,
   CanonicalDeleteEvent,
   CanonicalEditEvent,
   CanonicalMessageEvent,
@@ -463,14 +462,6 @@ export const persistImageAltText = (db: DB, record: ImageAltTextRecord) => {
         stickerSetName: record.stickerSetName ?? null,
       },
     })
-    .run();
-};
-
-/** Update attachments JSON on an existing event row (for backfilling animationHash). */
-export const updateEventAttachments = (db: DB, eventId: number, attachments: CanonicalAttachment[]) => {
-  db.update(events)
-    .set({ attachments })
-    .where(eq(events.id, eventId))
     .run();
 };
 

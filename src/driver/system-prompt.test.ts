@@ -65,9 +65,6 @@ describe.each([
   'compaction-system.velin.md',
   'compaction-late-binding.velin.md',
   'image-to-text-system.velin.md',
-  'animation-to-text-system.velin.md',
-  'sticker-animation-to-text-system.velin.md',
-  'custom-emoji-to-text-system.velin.md',
 ])('%s', name => {
   it('compiles', async () => {
     expectCompiled(await renderTemplate(name));
@@ -92,8 +89,6 @@ describe('custom XML prompt tags are preserved (regression #62)', () => {
     '<message id=', '</message>',
     '<in-reply-to ', '</in-reply-to>',
     '<event ',
-    '<custom-emoji ', '</custom-emoji>',
-    '<sticker ', '</sticker>',
     '<image ', '</image>',
     '<attachment ',
     '<runtime-event ', '</runtime-event>',

@@ -68,18 +68,6 @@ const ChatConfigSchema = v.object({
     model: v.optional(v.pipe(v.string(), v.minLength(1))),
     maxConcurrency: v.optional(v.number(), 3),
   }), {}),
-  animationToText: v.optional(v.object({
-    enabled: v.optional(v.boolean(), false),
-    model: v.optional(v.pipe(v.string(), v.minLength(1))),
-    maxFrames: v.optional(v.number(), 5),
-    maxConcurrency: v.optional(v.number(), 3),
-  }), {}),
-  customEmojiToText: v.optional(v.object({
-    enabled: v.optional(v.boolean(), false),
-    model: v.optional(v.pipe(v.string(), v.minLength(1))),
-    maxFrames: v.optional(v.number(), 5),
-    maxConcurrency: v.optional(v.number(), 3),
-  }), {}),
   tools: v.object({
     banSpammer: v.optional(v.boolean(), false),
     bash: v.optional(v.object({
@@ -122,18 +110,6 @@ const ChatOverrideSchema = v.optional(v.partial(v.object({
   imageToText: v.partial(v.object({
     enabled: v.boolean(),
     model: v.pipe(v.string(), v.minLength(1)),
-    maxConcurrency: v.number(),
-  })),
-  animationToText: v.partial(v.object({
-    enabled: v.boolean(),
-    model: v.pipe(v.string(), v.minLength(1)),
-    maxFrames: v.number(),
-    maxConcurrency: v.number(),
-  })),
-  customEmojiToText: v.partial(v.object({
-    enabled: v.boolean(),
-    model: v.pipe(v.string(), v.minLength(1)),
-    maxFrames: v.number(),
     maxConcurrency: v.number(),
   })),
   tools: v.partial(v.object({
@@ -195,8 +171,6 @@ export interface ResolvedChatConfig {
   compaction: CompactionConfig;
   probe: { model: LlmEndpoint };
   imageToText: { enabled: boolean; model?: string; maxConcurrency: number };
-  animationToText: { enabled: boolean; model?: string; maxFrames: number; maxConcurrency: number };
-  customEmojiToText: { enabled: boolean; model?: string; maxFrames: number; maxConcurrency: number };
   tools: {
     banSpammer: boolean;
     bash: { backgroundThresholdSec: number };
@@ -275,18 +249,6 @@ export const resolveChatConfig = (config: Config, chatId: string): ResolvedChatC
       enabled: merged.imageToText.enabled,
       model: merged.imageToText.model,
       maxConcurrency: merged.imageToText.maxConcurrency,
-    },
-    animationToText: {
-      enabled: merged.animationToText.enabled,
-      model: merged.animationToText.model,
-      maxFrames: merged.animationToText.maxFrames,
-      maxConcurrency: merged.animationToText.maxConcurrency,
-    },
-    customEmojiToText: {
-      enabled: merged.customEmojiToText.enabled,
-      model: merged.customEmojiToText.model,
-      maxFrames: merged.customEmojiToText.maxFrames,
-      maxConcurrency: merged.customEmojiToText.maxConcurrency,
     },
     tools: {
       banSpammer: merged.tools.banSpammer,

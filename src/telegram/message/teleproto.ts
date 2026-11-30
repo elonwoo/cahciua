@@ -165,13 +165,11 @@ const documentToAttachment = (media: Api.MessageMediaDocument): Attachment => {
     return {
       type: 'sticker',
       ...(video ? { width: video.w, height: video.h } : {}),
-      emoji: sticker?.alt ?? customEmoji?.alt,
       isAnimatedSticker: mimeType === 'application/x-tgsticker',
       isVideoSticker: mimeType === 'video/webm',
       ...(stickerSet instanceof Api.InputStickerSetID
         ? { stickerSetId: String(stickerSet.id), stickerSetAccessHash: String(stickerSet.accessHash) }
         : {}),
-      ...(customEmoji ? { customEmojiId: String(document.id) } : {}),
       ...base,
     };
   }

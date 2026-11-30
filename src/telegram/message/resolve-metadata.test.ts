@@ -1,7 +1,7 @@
 import bigInt from 'big-integer';
 import { Api } from 'teleproto';
 import { StickersetInvalidError } from 'teleproto/errors';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { resolveMessageMetadata } from './resolve-metadata';
 import type { Attachment, TelegramMessage } from './types';
@@ -9,7 +9,7 @@ import type { Attachment, TelegramMessage } from './types';
 const TITLE = 'Pack';
 
 const client = (getStickerSet: (input: Api.TypeInputStickerSet) => Promise<unknown>) =>
-  ({ getStickerSet, getCustomEmojiDocuments: vi.fn(async () => []) }) as never;
+  ({ getStickerSet }) as never;
 
 const stickerMessage = (): TelegramMessage => ({
   messageId: 1,

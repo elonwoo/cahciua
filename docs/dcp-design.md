@@ -191,13 +191,11 @@ Spam moderation is a bot-owned side effect enabled per chat through `tools.banSp
 
 The existing tool call/result history records the evidence ID, private reason, target UID, and actual moderation outcomes. Each invocation resolves a bot-scoped access hash from current group participants, bans permanently when addressable, and independently deletes known messages permitted within Telegram's 48-hour window. Canonical delete events reconcile confirmed removals and already-absent messages with Driver notification disabled. When cleanup succeeds — including expected non-actions where the target had already left or messages were already gone — primary stays silent and ends the turn via `end_turn`. Only operational problems blocking cleanup are reported to human administrators, using an anonymous `[spam 账号](tg://user?id=...)` link when available while keeping all names, usernames, spam content, and reasoning strictly private.
 
-Post-startup tasks backfill missing animation hashes and uncached custom emoji, then replay affected resident chats.
-
 ## Media Runtime
 
-Media processing is platform-neutral and lives in `src/media/`. The runtime builds resolver maps from each resolved chat config, so model, concurrency, and frame overrides apply per chat while content-addressed cache rows remain shared.
+Media processing is platform-neutral and lives in `src/media/`. The runtime builds resolver maps from each resolved chat config, so model and concurrency overrides apply per chat while content-addressed cache rows remain shared.
 
-Image descriptions use deterministic thumbnail hashes. Animation descriptions use file hashes and equidistant frame selection. Static/animated custom emoji use `emoji:<customEmojiId>` cache keys. All descriptions share `image_alt_texts`.
+Image descriptions use deterministic thumbnail hashes and share `image_alt_texts`.
 
 Cached alt text is applied transiently during replay/live publication. It is never added to persisted canonical event JSON.
 

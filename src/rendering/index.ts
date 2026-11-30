@@ -72,12 +72,6 @@ const renderContentNode = (node: ContentNode): string => {
     return `<contact ${attrs.join(' ')}/>`;
   }
   case 'custom_emoji':
-    if (node.altText) {
-      const packAttr = node.stickerSetName ? ` pack="${escapeXml(node.stickerSetName)}"` : '';
-      return `<custom-emoji${packAttr}>${escapeXml(node.altText)}</custom-emoji>`;
-    }
-    if (node.altTextError)
-      return `<custom-emoji error="${escapeXml(node.altTextError)}"/>`;
     return renderContent(node.children);
   }
 };
@@ -112,8 +106,7 @@ const renderAttachment = (att: CanonicalAttachment, messageId: string, index: nu
   if (att.stickerSetName) attrs.push(`pack="${escapeXml(att.stickerSetName)}"`);
   attrs.push(`file-id="${escapeXml(messageId)}:${index}"`);
   if (att.altText) {
-    const tag = att.type === 'sticker' ? 'sticker' : (att.animationHash ? 'animation' : 'image');
-    return `<${tag} ${attrs.join(' ')}>${escapeXml(att.altText)}</${tag}>`;
+    return `<image ${attrs.join(' ')}>${escapeXml(att.altText)}</image>`;
   }
   return `<attachment ${attrs.join(' ')}/>`;
 };

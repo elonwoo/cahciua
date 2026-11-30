@@ -7,7 +7,7 @@ import type { createDriver } from '../driver';
 import type { DriverInputBus } from '../driver/input-bus';
 import type { MediaRuntime } from '../media/runtime';
 import type { createPipeline } from '../pipeline';
-import type { TelegramDriverHooks, TelegramEventSink, TelegramLiveHandlers, TelegramManager, TelegramPostStartupTasks } from '../telegram';
+import type { TelegramDriverHooks, TelegramEventSink, TelegramLiveHandlers, TelegramManager } from '../telegram';
 import type { TelegramClients } from '../telegram/manager';
 
 declare const tokenType: unique symbol;
@@ -37,5 +37,4 @@ export const TOKENS = {
   BACKGROUND_TASK_MANAGER: token<ReturnType<typeof createBackgroundTaskManager>>('BackgroundTaskManager'),
   DRIVER: token<ReturnType<typeof createDriver>>('Driver'),
   TELEGRAM_LIVE_HANDLERS: token<TelegramLiveHandlers>('TelegramLiveHandlers'),
-  TELEGRAM_POST_STARTUP_TASKS: token<TelegramPostStartupTasks>('TelegramPostStartupTasks'),
 } as const;

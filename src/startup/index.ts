@@ -27,7 +27,6 @@ export const startApp = async (): Promise<void> => {
   const driverInput = container.get(TOKENS.DRIVER_INPUT_BUS);
   const backgroundTasks = container.get(TOKENS.BACKGROUND_TASK_MANAGER);
   const liveHandlers = container.get(TOKENS.TELEGRAM_LIVE_HANDLERS);
-  const postStartup = container.get(TOKENS.TELEGRAM_POST_STARTUP_TASKS);
 
   let telegramStartAttempted = false;
   let stopPromise: Promise<void> | undefined;
@@ -104,7 +103,6 @@ export const startApp = async (): Promise<void> => {
       driverInput.handleEvent(chatId, context);
 
     logger.log('Cahciua is running');
-    await postStartup.run();
   } catch (error) {
     process.removeListener('SIGINT', handleSignal);
     process.removeListener('SIGTERM', handleSignal);

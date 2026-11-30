@@ -44,8 +44,6 @@ const makeChatConfig = (): ResolvedChatConfig => ({
     model: { apiBaseUrl: 'mock', apiKey: 'key', model: 'mock-probe', apiFormat: 'openai-chat' },
   },
   imageToText: { enabled: false, maxConcurrency: 1 },
-  animationToText: { enabled: false, maxFrames: 0, maxConcurrency: 1 },
-  customEmojiToText: { enabled: false, maxFrames: 0, maxConcurrency: 1 },
   tools: { banSpammer: false, bash: { backgroundThresholdSec: 10 } },
 });
 

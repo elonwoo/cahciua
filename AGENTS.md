@@ -19,11 +19,13 @@ See `docs/dcp-design.md` for rationale and data flow.
 
 ## Technology
 
-Node >=22, TypeScript, pnpm, teleproto, better-sqlite3 + Drizzle, Immer, alien-signals, Valibot, `@velin-dev/core`, `@guiiai/logg`, tsyringe (factory registration only), Vitest, sharp, ffmpeg-static, ffprobe-static, and lottie.js.
+Node >=22, TypeScript, pnpm, teleproto, better-sqlite3 + Drizzle, Immer, alien-signals, Valibot, `@velin-dev/core`, `@guiiai/logg`, tsyringe (factory registration only), Vitest, and sharp.
 
 ## Commands
 
 `pnpm dev` / `pnpm start` / `pnpm build` / `pnpm typecheck` / `pnpm lint[:fix]` / `pnpm test[:run]` / `pnpm login` / `pnpm db:generate`.
+
+`pnpm dev` runs source under `tsx watch`. `pnpm start` runs the built `dist/` output, so `pnpm build` must run first. The build is unbundled and mirrors `src/`, keeping `__dirname`-relative lookups (prompts, `package.json`) valid.
 
 ## Ownership
 
@@ -34,7 +36,7 @@ src/
 ├── rendering/    IC -> XML RenderedContext
 ├── unified-api/  Provider-independent LLM conversation IR and codecs
 ├── llm/          Non-streaming provider transports, request prep, request dumps
-├── media/        Thumbnails, frame extraction, alt-text resolvers, media runtime
+├── media/        Thumbnails, alt-text resolvers, media runtime
 ├── driver/       Scheduling, probe/primary wake-up, runner, tools, compaction
 ├── telegram/     teleproto clients, manager, adaptation, ingress/egress adapters
 ├── container/    Typed tsyringe tokens and statically imported registrars
@@ -55,12 +57,12 @@ Registrars use typed symbol tokens and `instancePerContainerCachingFactory`. Bus
 
 Construction order breaks cycles explicitly:
 
-- Telegram clients are created before the media runtime; custom-emoji resolution depends directly on the bot client.
+- Telegram clients are created before the media runtime; the manager consumes the image resolver map.
 - TelegramManager is created after media resolvers.
 - Event producers publish through `DriverInputBus`, not a mutable Driver reference.
 - Driver is attached before Telegram start, but the bus buffers the latest RC per chat until activation.
 
-Startup order: build container and migrate DB -> cold replay -> attach Driver and register live handlers -> start Telegram clients (userbot recovers missed messages before live ingress flows) -> activate Driver -> recover background tasks -> seed current RC -> run post-startup media backfills.
+Startup order: build container and migrate DB -> cold replay -> attach Driver and register live handlers -> start Telegram clients (userbot recovers missed messages before live ingress flows) -> activate Driver -> recover background tasks -> seed current RC.
 
 Shutdown is idempotent: deactivate Driver input -> stop Driver -> checkpoint background tasks -> stop Telegram clients -> close SQLite -> dispose the DI container.
 
@@ -94,7 +96,7 @@ Both clients use `teleproto`, a pure-TypeScript MTProto implementation with no n
 
 Bot and userbot are both teleproto `TelegramClient` instances. With a configured userbot, it exclusively owns message/edit/delete/typing ingress; otherwise the bot provides limited ingress. Outbound sends always use the bot; teleproto returns the server-confirmed `Api.Message`, including its final server message id. Downloads prefer userbot and fall back to bot, keyed by `(chatId, messageId)` rather than persisted provider-local file references.
 
-`TelegramManager` owns clients, the ordered ingress queue, and blocking transforms. Metadata resolution and media work run inside that queue after timestamps are captured. `live-handlers.ts` owns Telegram update side effects. `event-sink.ts` centralizes canonical persistence/publication. Commit and publication phases are idempotent so failures retry without advancing the queue cursor or duplicating events. `driver-hooks.ts` owns send/react/download and synthetic self-events. `post-startup.ts` owns historical media backfills.
+`TelegramManager` owns clients, the ordered ingress queue, and blocking transforms. Metadata resolution and media work run inside that queue after timestamps are captured. `live-handlers.ts` owns Telegram update side effects. `event-sink.ts` centralizes canonical persistence/publication. Commit and publication phases are idempotent so failures retry without advancing the queue cursor or duplicating events. `driver-hooks.ts` owns send/react/download and synthetic self-events.
 
 Configured chats are the in-memory residency whitelist. Unconfigured chats persist events/messages, then stop before alt-text hydration, Projection, Rendering, Driver, and compaction.
 
@@ -166,10 +168,8 @@ Token semantics are uniform:
 `src/media/` owns all provider/platform-neutral processing. Telegram only supplies bytes and metadata.
 
 - Passive image alt text: thumbnail WebP hash is the cache key; model input is PNG <=512px. Explicit `read_image(detail="high")` may use 1024px.
-- Animations/stickers: file SHA-256 is the key; frames are count-based/equidistant; gzip magic identifies TGS; files over 20 MB fail.
-- Custom emoji: cache key is `emoji:<id>`; the bot client supplies media bytes.
 
-Alt text is read transiently from `image_alt_texts` and is not persisted in event JSON. Resolver model, concurrency, and frame limits are selected per chat; cache records remain content-addressed and shared. Content-aware frame selection remains deferred in `docs/content-aware-frame-selection.md`.
+Alt text is read transiently from `image_alt_texts` and is not persisted in event JSON. Resolver model and concurrency are selected per chat; cache records remain content-addressed and shared.
 
 ### Security And Diagnostics
 

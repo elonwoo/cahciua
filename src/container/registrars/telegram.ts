@@ -24,9 +24,6 @@ export const registerTelegram = ({ get, register }: Registrar): void => {
       initialChatIds: loadKnownChatIds(db),
       loadArchivedTopMessageId: chatId => loadArchivedTopMessageId(db, chatId),
       imageToTextResolvers: media.imageResolvers,
-      animationToTextResolvers: media.animationResolvers,
-      animationMaxFrames: media.animationMaxFrames,
-      customEmojiToTextResolvers: media.customEmojiResolvers,
     }, get(TOKENS.TELEGRAM_CLIENTS), get(TOKENS.LOGGER));
   });
 };

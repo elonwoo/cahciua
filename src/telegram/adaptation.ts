@@ -25,7 +25,7 @@ const adaptUser = (user: TelegramUser): CanonicalUser => {
   };
 };
 
-const adaptAttachment = ({ type, mimeType, fileName, width, height, duration, thumbnailWebp, animationHash, stickerSetId, stickerSetAccessHash, stickerSetName, isAnimatedSticker, isVideoSticker }: Attachment): CanonicalAttachment => ({
+const adaptAttachment = ({ type, mimeType, fileName, width, height, duration, thumbnailWebp, stickerSetId, stickerSetAccessHash, stickerSetName, isAnimatedSticker, isVideoSticker }: Attachment): CanonicalAttachment => ({
   type,
   ...mimeType && { mimeType },
   ...fileName && { fileName },
@@ -33,7 +33,6 @@ const adaptAttachment = ({ type, mimeType, fileName, width, height, duration, th
   ...height != null && { height },
   ...duration != null && { duration },
   ...thumbnailWebp && { thumbnailWebp },
-  ...animationHash && { animationHash },
   ...stickerSetId && { stickerSetId, stickerSetAccessHash },
   ...stickerSetName && { stickerSetName },
   ...type === 'sticker' && {
@@ -113,9 +112,6 @@ const entityToNode = (
       type: 'custom_emoji',
       customEmojiId: requireField(entity.customEmojiId, 'customEmojiId'),
       children,
-      ...entity.customEmojiSetId && { stickerSetId: entity.customEmojiSetId },
-      ...entity.customEmojiSetName && { stickerSetName: entity.customEmojiSetName },
-      ...entity.customEmojiFormat && { format: entity.customEmojiFormat },
     };
 
   // Unknown / informational types (hashtag, bot_command, email, phone_number, etc.)

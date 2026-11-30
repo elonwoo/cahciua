@@ -1,4 +1,8 @@
-FROM node:22-bookworm
+# syntax=docker/dockerfile:1
+
+FROM node:22-bookworm-slim AS node-source
+
+FROM debian:bookworm-slim
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
@@ -9,6 +13,10 @@ RUN apt-get update \
  && ( grep -qE '^#?PasswordAuthentication' /etc/ssh/sshd_config || echo 'PasswordAuthentication no' >> /etc/ssh/sshd_config ) \
  && sed -i -E 's/^#?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config
 
+COPY --from=node-source /usr/local/bin/node /usr/local/bin/node
+
 EXPOSE 22
 
-CMD ["sh", "-c", "HOME_DIR=\"$(getent passwd dev | cut -d: -f6)\"; mkdir -p \"$HOME_DIR/.ssh\" && cp /keys/id_ed25519.pub \"$HOME_DIR/.ssh/authorized_keys\" && chown -R dev:dev \"$HOME_DIR/.ssh\" && chmod 700 \"$HOME_DIR/.ssh\" && chmod 600 \"$HOME_DIR/.ssh/authorized_keys\" && exec /usr/sbin/sshd -D -e"]
+# The public key is bind-mounted at /authorized_keys.pub by compose.yaml; the
+# dev home directory is resolved at start-up so the image never hardcodes it.
+CMD ["sh", "-c", "HOME_DIR=\"$(getent passwd dev | cut -d: -f6)\"; mkdir -p \"$HOME_DIR/.ssh\" && cp /authorized_keys.pub \"$HOME_DIR/.ssh/authorized_keys\" && chown -R dev:dev \"$HOME_DIR/.ssh\" && chmod 700 \"$HOME_DIR/.ssh\" && chmod 600 \"$HOME_DIR/.ssh/authorized_keys\" && exec /usr/sbin/sshd -D -e"]

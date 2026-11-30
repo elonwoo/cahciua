@@ -16,6 +16,7 @@ data
 prompts
 config.yaml
 contacts.json
+keys
 *.db
 *.db-*
 .env

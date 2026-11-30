@@ -1,4 +1,4 @@
-export { contentToPlainText, visitCustomEmoji } from './content';
+export { contentToPlainText } from './content';
 export type {
   CanonicalAttachment,
   CanonicalDeleteEvent,

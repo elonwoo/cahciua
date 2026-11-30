@@ -1,19 +1,16 @@
 import type { Logger } from '@guiiai/logg';
 import type { StringSession } from 'teleproto/sessions';
 
-import type { BotClient, CustomEmojiInfo, MediaGroupItem, MediaSendOptions, SendOptions, SentMessage } from './bot';
+import type { BotClient, MediaGroupItem, MediaSendOptions, SendOptions, SentMessage } from './bot';
 import { createBotClient } from './bot';
 import { createEventBus } from './event-bus';
 import { captureIngressMetadata } from './ingress-meta';
 import type { IngressTelegramMessage, IngressTelegramMessageDelete, IngressTelegramMessageEdit } from './ingress-meta';
-import type { Attachment, MessageEntity, TelegramMessage } from './message';
+import type { Attachment, TelegramMessage } from './message';
 import { resolveMessageMetadata } from './message/resolve-metadata';
 import { createSessionIngressQueue } from './session-ingress-queue';
 import type { TypingEvent, UserbotClient } from './userbot';
 import { createUserbotClient } from './userbot';
-import type { AnimationToTextResolver } from '../media/animation-to-text';
-import type { CustomEmojiToTextResolver } from '../media/custom-emoji-to-text';
-import { canExtractFrames, extractFrames } from '../media/frame-extractor';
 import type { ImageToTextResolver } from '../media/image-to-text';
 import { canGenerateThumbnail, generateThumbnail } from '../media/thumbnail';
 
@@ -36,9 +33,6 @@ export interface TelegramManagerOptions {
   /** Highest Telegram message id archived for a chat, or undefined if none. */
   loadArchivedTopMessageId: (chatId: string) => number | undefined;
   imageToTextResolvers: ReadonlyMap<string, ImageToTextResolver>;
-  animationToTextResolvers: ReadonlyMap<string, AnimationToTextResolver>;
-  animationMaxFrames: ReadonlyMap<string, number>;
-  customEmojiToTextResolvers: ReadonlyMap<string, CustomEmojiToTextResolver>;
 }
 
 type IngressEvent =
@@ -67,7 +61,6 @@ export interface TelegramManager {
   sendVideoNote(chatId: string | number, videoNote: Buffer, options?: MediaSendOptions): Promise<SentMessage>;
   sendMediaGroup(chatId: string | number, media: MediaGroupItem[], options?: SendOptions): Promise<SentMessage[]>;
   downloadMessageMedia(chatId: string, messageId: number): Promise<Buffer | undefined>;
-  getCustomEmojiInfo(customEmojiIds: string[]): Promise<CustomEmojiInfo[]>;
   bot: BotClient;
   userbot?: UserbotClient;
 }
@@ -119,74 +112,31 @@ export const createTelegramManager = (
     messageId: number,
     text: string,
     attachments?: Attachment[],
-    entities?: MessageEntity[],
-    extraRichTexts: { text: string; entities?: MessageEntity[] }[] = [],
   ) => {
     const imageToText = options.imageToTextResolvers.get(chatId);
-    const animationToText = options.animationToTextResolvers.get(chatId);
-    const customEmojiToText = options.customEmojiToTextResolvers.get(chatId);
-    if (attachments) {
-      const originalBuffers = new Map<Attachment, Buffer>();
-      await Promise.all(attachments.map(async att => {
-        if (att.thumbnailWebp || !canGenerateThumbnail(att)) return;
-        try {
-          const buffer = await downloadMessageMedia(chatId, messageId);
-          if (buffer) {
-            originalBuffers.set(att, buffer);
-            att.thumbnailWebp = await generateThumbnail(buffer);
-          }
-        } catch (error) {
-          if (imageToText) throw error;
-          log.withError(error).warn('Failed to generate thumbnail');
+    if (!attachments) return;
+    const originalBuffers = new Map<Attachment, Buffer>();
+    await Promise.all(attachments.map(async att => {
+      if (att.thumbnailWebp || !canGenerateThumbnail(att)) return;
+      try {
+        const buffer = await downloadMessageMedia(chatId, messageId);
+        if (buffer) {
+          originalBuffers.set(att, buffer);
+          att.thumbnailWebp = await generateThumbnail(buffer);
         }
+      } catch (error) {
+        if (imageToText) throw error;
+        log.withError(error).warn('Failed to generate thumbnail');
+      }
+    }));
+
+    if (imageToText) {
+      await Promise.all(attachments.map(async att => {
+        if (!att.thumbnailWebp) return;
+        const thumbnailBuffer = Buffer.from(att.thumbnailWebp, 'base64');
+        const highResBuffer = originalBuffers.get(att);
+        await imageToText.resolve(thumbnailBuffer, text, highResBuffer);
       }));
-
-      if (imageToText) {
-        await Promise.all(attachments.map(async att => {
-          if (!att.thumbnailWebp) return;
-          const thumbnailBuffer = Buffer.from(att.thumbnailWebp, 'base64');
-          const highResBuffer = originalBuffers.get(att);
-          await imageToText.resolve(thumbnailBuffer, text, highResBuffer);
-        }));
-      }
-
-      if (animationToText) {
-        const maxFrames = options.animationMaxFrames.get(chatId);
-        if (maxFrames == null) throw new Error(`Missing animation maxFrames for chat ${chatId}`);
-        await Promise.all(attachments.map(async att => {
-          if (!canExtractFrames(att)) return;
-          const buffer = await downloadMessageMedia(chatId, messageId);
-          if (!buffer) throw new Error('Failed to download animation for blocking transform');
-          const { frames, cacheKey, frameTimestamps } = await extractFrames(buffer, att, maxFrames);
-          att.animationHash = cacheKey;
-          await animationToText.resolve({
-            cacheKey,
-            frames,
-            caption: text,
-            isSticker: att.type === 'sticker',
-            emoji: att.emoji,
-            stickerSetName: att.stickerSetName,
-            duration: att.duration,
-            frameTimestamps,
-          });
-        }));
-      }
-    }
-
-    if (customEmojiToText) {
-      const spans = [{ text, entities }, ...extraRichTexts];
-      const items = spans.flatMap(span => (span.entities ?? []).flatMap(ent => {
-        if (ent.type !== 'custom_emoji') return [];
-        if (!ent.customEmojiId) throw new Error('Custom emoji entity has no ID');
-        return [{
-          customEmojiId: ent.customEmojiId,
-          fallbackEmoji: span.text.substring(ent.offset, ent.offset + ent.length),
-          stickerSetName: ent.customEmojiSetName,
-        }];
-      }));
-      if (items.length > 0) {
-        await customEmojiToText.resolve(items);
-      }
     }
   };
 
@@ -196,15 +146,12 @@ export const createTelegramManager = (
       switch (event.kind) {
       case 'message': {
         await resolveMessageMetadata(userbot?.raw() ?? bot.raw(), event.message);
-        const quotes = [event.message.replyQuote, event.message.externalReply?.quote].filter(
-          (q): q is { text: string; entities?: MessageEntity[] } => q != null,
-        );
-        await hydrateAttachments(event.chatId, event.message.messageId, event.message.text, event.message.attachments, event.message.entities, quotes);
+        await hydrateAttachments(event.chatId, event.message.messageId, event.message.text, event.message.attachments);
         return event;
       }
       case 'edit':
         await resolveMessageMetadata(userbot?.raw() ?? bot.raw(), event.edit);
-        await hydrateAttachments(event.chatId, event.edit.messageId, event.edit.text, event.edit.attachments, event.edit.entities);
+        await hydrateAttachments(event.chatId, event.edit.messageId, event.edit.text, event.edit.attachments);
         return event;
       case 'delete':
         return event;
@@ -369,7 +316,6 @@ export const createTelegramManager = (
     sendVideoNote: (chatId, note, opts) => bot.sendVideoNote(chatId, note, opts),
     sendMediaGroup: (chatId, media, opts) => bot.sendMediaGroup(chatId, media, opts),
     downloadMessageMedia,
-    getCustomEmojiInfo: ids => bot.getCustomEmojiInfo(ids),
     bot,
     userbot,
   };

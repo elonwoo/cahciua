@@ -3,10 +3,7 @@ import { shellTaskFactory } from '../../background-task/shell';
 import { resolveChatConfig, resolveModel } from '../../config/config';
 import {
   loadCompaction,
-  loadEvents,
   loadEventsByMessageIds,
-  loadEventsWithId,
-  loadImageAltTextByHash,
   loadLastActivatedProbe,
   loadLastProbeTime,
   loadLatestMessageContent,
@@ -20,7 +17,6 @@ import {
   persistMessageEdit,
   persistProbeResponse,
   persistTurnResponse,
-  updateEventAttachments,
 } from '../../db';
 import { findModerationAuthor, loadModerationMessageIds } from '../../db/moderation';
 import { createDriver } from '../../driver';
@@ -30,7 +26,6 @@ import {
   createTelegramDriverHooks,
   createTelegramEventSink,
   createTelegramLiveHandlers,
-  createTelegramPostStartupTasks,
 } from '../../telegram';
 import { createModerationService } from '../../telegram/moderation';
 import { createModerationApi } from '../../telegram/moderation-api';
@@ -164,26 +159,6 @@ export const registerDriver = ({ get, register }: Registrar): void => {
         persistMessageDelete: deletion => persistMessageDelete(db, deletion),
       },
       handleTyping: get(TOKENS.DRIVER_INPUT_BUS).handleTyping,
-      logger: get(TOKENS.LOGGER),
-    });
-  });
-
-  register(TOKENS.TELEGRAM_POST_STARTUP_TASKS, () => {
-    const db = get(TOKENS.DB);
-    const pipeline = get(TOKENS.PIPELINE);
-    const media = get(TOKENS.MEDIA_RUNTIME);
-    return createTelegramPostStartupTasks({
-      manager: get(TOKENS.TELEGRAM_MANAGER),
-      animationResolvers: media.animationResolvers,
-      customEmojiResolvers: media.customEmojiResolvers,
-      animationMaxFrames: media.animationMaxFrames,
-      hasAltText: hash => loadImageAltTextByHash(db, hash) != null,
-      loadCompaction: chatId => loadCompaction(db, chatId),
-      loadEvents: (chatId, afterMs) => loadEvents(db, chatId, afterMs),
-      loadEventsWithId: (chatId, afterMs) => loadEventsWithId(db, chatId, afterMs),
-      updateEventAttachments: (eventId, attachments) => updateEventAttachments(db, eventId, attachments),
-      hydrateAltText: media.hydrateAltText,
-      replayChat: (chatId, events) => pipeline.replayChat(chatId, events),
       logger: get(TOKENS.LOGGER),
     });
   });

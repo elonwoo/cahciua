@@ -238,17 +238,6 @@ System events:
 <event type="name_change" t="..." from_name="Old Name" to_name="New Name"/>
 ```
 
-Custom emoji with alt text:
-```xml
-<custom-emoji pack="StickerPackName">a cute cat waving hello</custom-emoji>
-```
-When the alt text service is unavailable, a standard Unicode emoji character is shown as fallback, which may not accurately reflect the custom emoji's appearance.
-
-Stickers with alt text:
-```xml
-<sticker type="sticker" pack="StickerPackName" file-id="123:0">a cartoon cat dancing happily</sticker>
-```
-
 Images with alt text:
 ```xml
 <image type="photo" size="1920x1080" file-id="123:0">detailed alt text here</image>

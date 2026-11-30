@@ -27,7 +27,7 @@ See [docs/dcp-design.md](docs/dcp-design.md) and [AGENTS.md](AGENTS.md).
 
 Both bot and optional userbot use `teleproto`, a pure-TypeScript MTProto client with no native dependency. The userbot is the exclusive ingress source when enabled because Telegram bot accounts cannot observe complete group history or all updates. The bot always owns outbound sends.
 
-Ingress is ordered per chat. Enabled image, animation, and custom-emoji descriptions are blocking transforms: unresolved head events prevent later events from committing. Successful bot sends immediately inject a synthetic self-event so the probe sees the bot's action before userbot echo arrives.
+Ingress is ordered per chat. Enabled image descriptions are blocking transforms: unresolved head events prevent later events from committing. Successful bot sends immediately inject a synthetic self-event so the probe sees the bot's action before userbot echo arrives.
 
 ## Spam Moderation
 
@@ -54,9 +54,10 @@ Fill `config.yaml`. To enable full-visibility userbot ingress, set `telegram.use
 pnpm login
 ```
 
-Then start the bot:
+Then build and start the bot:
 
 ```bash
+pnpm build
 pnpm start
 ```
 
@@ -68,6 +69,24 @@ pnpm lint
 pnpm test:run
 pnpm build
 ```
+
+## Container Deployment
+
+`compose.yaml` runs the bot and its SSH sandbox on a private network. The sandbox is reachable only as `cahciua-runtime`; the bot's shell/write/read tools dispatch into it through `scripts/vm.sh`. Prepare these on the host:
+
+```text
+config.yaml            # mounted read-only
+prompts/               # mounted read-only, including deployment-local files
+data/                  # database, userbot session, background task output, sandbox home
+keys/id_ed25519        # private key the bot uses to reach the sandbox
+keys/id_ed25519.pub    # installed as the sandbox's authorized key
+```
+
+```bash
+docker compose up -d --build
+```
+
+Mount locations are overridable with `CAHCIUA_CONFIG`, `CAHCIUA_PROMPTS`, `CAHCIUA_DATA`, and `CAHCIUA_KEYS`. The service images target `linux/amd64`.
 
 Configuration is YAML-first. `CONFIG_PATH` may select a different file; `CONTACTS_PATH` may select a contact-name mapping. For an Anthropic Messages model, set `anthropicBetas` to the exact beta identifiers required by the selected features:
 

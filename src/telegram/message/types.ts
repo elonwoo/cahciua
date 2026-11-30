@@ -8,13 +8,6 @@ export interface MessageEntity {
   language?: string;
   customEmojiId?: string;
   userId?: string;
-
-  // Resolved at ingress for custom_emoji entities. MTProto only returns the
-  // document, so the pack id and title are looked up alongside the message and
-  // stored here; downstream code never re-resolves.
-  customEmojiSetId?: string;
-  customEmojiSetName?: string;
-  customEmojiFormat?: 'static' | 'animated' | 'video';
 }
 
 export interface ForwardInfo {
@@ -55,7 +48,6 @@ export interface Attachment {
   thumbnailWebp?: string;
 
   // Sticker-specific
-  emoji?: string;
   // Sticker sets are addressed by an opaque numeric id plus an access hash.
   // The hash is needed to resolve the pack title at ingress and never leaves
   // the Telegram message layer.
@@ -65,13 +57,9 @@ export interface Attachment {
   stickerSetName?: string;
   isAnimatedSticker?: boolean;
   isVideoSticker?: boolean;
-  customEmojiId?: string;
 
   // Spoiler
   hasSpoiler?: boolean;
-
-  // Set by hydrateAttachments for animation-to-text cache key (not from Telegram API)
-  animationHash?: string;
 }
 
 // --- Telegram message types ---

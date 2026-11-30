@@ -1,5 +1,4 @@
 import type { Logger } from '@guiiai/logg';
-import bigInt from 'big-integer';
 import { Api, Rich, TelegramClient } from 'teleproto';
 import { NewMessage } from 'teleproto/events';
 import { HTMLParser } from 'teleproto/extensions/html';
@@ -52,12 +51,6 @@ export interface MediaGroupItem {
   captionParseMode?: 'HTML' | 'MarkdownV2';
 }
 
-export interface CustomEmojiInfo {
-  customEmojiId: string;
-  format: 'static' | 'animated' | 'video';
-  download: () => Promise<Buffer>;
-}
-
 export interface BotClient {
   start(): Promise<void>;
   stop(): Promise<void>;
@@ -74,7 +67,6 @@ export interface BotClient {
   sendChatAction(chatId: string | number): Promise<void>;
   setMessageReaction(chatId: string | number, messageId: number, emoji: string | undefined): Promise<void>;
   downloadMessageMedia(chatId: string, messageId: number): Promise<Buffer | undefined>;
-  getCustomEmojiInfo(customEmojiIds: string[]): Promise<CustomEmojiInfo[]>;
   raw(): TelegramClient;
   botUserId(): string;
   botInfo(): BotInfo | undefined;
@@ -248,25 +240,6 @@ export const createBotClient = (options: BotClientOptions, logger: Logger): BotC
     return Buffer.isBuffer(result) ? result : undefined;
   };
 
-  const getCustomEmojiInfo = async (customEmojiIds: string[]): Promise<CustomEmojiInfo[]> => {
-    if (customEmojiIds.length === 0) return [];
-    const documents = await client.getCustomEmojiDocuments(customEmojiIds.map(id => bigInt(id)));
-    return documents.flatMap((document): CustomEmojiInfo[] => {
-      if (!(document instanceof Api.Document)) return [];
-      return [{
-        customEmojiId: String(document.id),
-        format: document.mimeType === 'application/x-tgsticker'
-          ? 'animated' : document.mimeType === 'video/webm' ? 'video' : 'static',
-        download: async () => {
-          const media = new Api.MessageMediaDocument({ document });
-          const result = await client.downloadMedia(media, {});
-          if (!Buffer.isBuffer(result)) throw new Error(`Failed to download custom emoji ${document.id}`);
-          return result;
-        },
-      }];
-    });
-  };
-
   return {
     start,
     stop,
@@ -283,7 +256,6 @@ export const createBotClient = (options: BotClientOptions, logger: Logger): BotC
     sendChatAction,
     setMessageReaction,
     downloadMessageMedia,
-    getCustomEmojiInfo,
     raw: () => client,
     botUserId: () => userId,
     botInfo: () => info,
