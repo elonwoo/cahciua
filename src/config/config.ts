@@ -18,6 +18,7 @@ const llmEndpointEntries = {
   maxImagesAllowed: v.optional(v.number()),
   timeoutSec: v.optional(v.number()),
   extraBody: v.optional(v.record(v.string(), v.unknown())),
+  extraHeaders: v.optional(v.record(v.string(), v.string())),
   anthropicBetas: v.optional(v.array(v.pipe(v.string(), v.minLength(1)))),
   forceToolChoiceSupport: v.optional(v.picklist(['none', 'reasoningDisabledOnly', 'anyToolOnly', 'full'])),
   reasoningEffort: v.optional(v.pipe(v.string(), v.minLength(1))),

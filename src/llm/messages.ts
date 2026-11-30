@@ -64,6 +64,7 @@ export interface MessagesApiParams {
   tools?: AnthropicTool[];
   timeoutSec?: number;
   extraBody?: Record<string, unknown>;
+  extraHeaders?: Record<string, string>;
   anthropicBetas?: string[];
   forceToolChoice?: 'any' | { name: string };
   /** Provider-neutral reasoning level; rendered as adaptive thinking + effort. */
@@ -125,6 +126,7 @@ export const messagesApi = async (params: MessagesApiParams): Promise<MessagesAp
         'x-api-key': params.apiKey,
         'anthropic-version': '2023-06-01',
         ...(params.anthropicBetas?.length ? { 'anthropic-beta': params.anthropicBetas.join(',') } : {}),
+        ...params.extraHeaders,
       },
       body,
       signal: abortController.signal,
