@@ -158,7 +158,7 @@ export const callLlm = async (
     const response = await responsesApi({
       baseURL: config.apiBaseUrl, apiKey: config.apiKey, model: config.model,
       input, instructions: system, ...(wireTools ? { tools: wireTools } : {}),
-      extraBody: config.extraBody, extraHeaders: config.extraHeaders,
+      extraBody: config.extraBody,
       forceToolChoice, reasoningEffort, disableReasoning,
       onRequestBody: body => dumpLlmPayload(options.dumpId, 'request', body),
       log, label, timeoutSec: config.timeoutSec,
@@ -183,7 +183,7 @@ export const callLlm = async (
     const response = await messagesApi({
       baseURL: config.apiBaseUrl, apiKey: config.apiKey, model: config.model,
       system: tagged.system, messages: tagged.messages, ...(wireTools ? { tools: wireTools } : {}),
-      extraBody: config.extraBody, extraHeaders: config.extraHeaders,
+      extraBody: config.extraBody,
       anthropicBetas: config.anthropicBetas,
       forceToolChoice, reasoningEffort, disableReasoning,
       onRequestBody: body => dumpLlmPayload(options.dumpId, 'request', body),
@@ -204,7 +204,7 @@ export const callLlm = async (
   const response = await chatCompletions({
     baseURL: config.apiBaseUrl, apiKey: config.apiKey, model: config.model,
     messages: chatMessages, system, ...(wireTools ? { tools: wireTools } : {}),
-    extraBody: config.extraBody, extraHeaders: config.extraHeaders,
+    extraBody: config.extraBody,
     forceToolChoice, reasoningEffort, disableReasoning,
     onRequestBody: body => dumpLlmPayload(options.dumpId, 'request', body),
     log, label, timeoutSec: config.timeoutSec,

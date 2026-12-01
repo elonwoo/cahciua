@@ -21,7 +21,6 @@ export interface ChatCompletionsParams {
   tools?: ToolSchema[];
   timeoutSec?: number;
   extraBody?: Record<string, unknown>;
-  extraHeaders?: Record<string, string>;
   forceToolChoice?: 'any' | { name: string };
   reasoningEffort?: string;
   disableReasoning?: boolean;
@@ -90,7 +89,6 @@ export const chatCompletions = async (params: ChatCompletionsParams): Promise<Ch
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${params.apiKey}`,
-        ...params.extraHeaders,
       },
       body,
       signal: abortController.signal,

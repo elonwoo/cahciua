@@ -22,12 +22,6 @@ export interface LlmEndpoint {
   maxImagesAllowed?: number;
   timeoutSec?: number;
   extraBody?: Record<string, unknown>;
-  /**
-   * Extra headers sent on every request for this model. Gateways use these for
-   * routing or client identification headers that their protocol does not
-   * otherwise carry.
-   */
-  extraHeaders?: Record<string, string>;
   anthropicBetas?: string[];
   /** Defaults to `full`. */
   forceToolChoiceSupport?: ForceToolChoiceSupport;

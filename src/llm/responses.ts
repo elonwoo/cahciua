@@ -31,7 +31,6 @@ export interface ResponsesApiParams {
   tools?: ResponseTool[];
   timeoutSec?: number;
   extraBody?: Record<string, unknown>;
-  extraHeaders?: Record<string, string>;
   forceToolChoice?: 'any' | { name: string };
   reasoningEffort?: string;
   disableReasoning?: boolean;
@@ -87,7 +86,6 @@ export const responsesApi = async (params: ResponsesApiParams): Promise<Response
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${params.apiKey}`,
-        ...params.extraHeaders,
       },
       body,
       signal: abortController.signal,

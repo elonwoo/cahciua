@@ -11,10 +11,6 @@ models:
     #   reasoning:
     #     effort: "high"
     #     summary: "auto"
-    # Extra request headers sent on every call, for gateways that route or
-    # identify clients through headers their protocol does not carry.
-    # extraHeaders:
-    #   x-session-id: "my-agent"
 
   probe:
     apiBaseUrl: "https://api.anthropic.com/v1"
