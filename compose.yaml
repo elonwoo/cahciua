@@ -32,7 +32,7 @@ services:
     restart: unless-stopped
     volumes:
       - ${CAHCIUA_KEYS:-./keys}/id_ed25519.pub:/authorized_keys.pub:ro
-      - ${CAHCIUA_DATA:-./data}/sandbox:/home/dev
+      - ${CAHCIUA_DATA:-./data}/sandbox:/root
     mem_limit: 2g
     logging:
       options:

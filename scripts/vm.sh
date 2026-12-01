@@ -5,7 +5,7 @@
 set -euo pipefail
 
 # VM target lives in exactly one place; override with CAHCIUA_VM="user@host".
-VM="${CAHCIUA_VM:-dev@cahciua-runtime}"
+VM="${CAHCIUA_VM:-root@cahciua-runtime}"
 KEY="${CAHCIUA_SSH_KEY:-$HOME/.ssh/cahciua-runtime/id_ed25519}"
 
 SSH_OPTS=(
