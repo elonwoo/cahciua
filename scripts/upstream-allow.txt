@@ -1,0 +1,88 @@
+# Divergences from upstream that are deliberately kept. Every line here must
+# have a row in docs/upstream-sync.md; the sync script fails on anything else.
+#
+#   MOD  file that exists on both sides and differs on purpose
+#   DEL  upstream file/directory intentionally absent here (trailing / = prefix)
+#   FORK local-only file or module with no upstream counterpart (trailing / = prefix)
+
+# --- deployment and build ---
+FORK .dockerignore
+FORK bot.Dockerfile
+FORK compose.yaml
+FORK runtime.Dockerfile
+FORK scripts/vm.sh
+MOD .gitignore
+MOD .npmrc
+MOD eslint.config.ts
+MOD README.md
+MOD package.json
+MOD pnpm-lock.yaml
+MOD pnpm-workspace.yaml
+MOD tsdown.config.ts
+
+# --- timezone ---
+FORK drizzle/0034_fix_utc_offset.sql
+FORK drizzle/meta/0034_snapshot.json
+FORK src/time.ts
+MOD drizzle/meta/_journal.json
+MOD src/background-task/manager.ts
+MOD src/container/registrars/driver.ts
+MOD src/driver/wakeup.ts
+MOD src/rendering/index.ts
+MOD src/telegram/driver-hooks.ts
+MOD src/telegram/ingress-meta.ts
+
+# --- media pipeline: image alt text only ---
+MOD config.example.yaml
+MOD docs/dcp-design.md
+MOD docs/telegram-module-architecture.md
+MOD prompts/system.velin.md
+MOD src/adaptation/content.ts
+MOD src/adaptation/index.ts
+MOD src/adaptation/types.ts
+MOD src/config/config.ts
+MOD src/container/registrars/media.ts
+MOD src/container/registrars/telegram.ts
+MOD src/container/tokens.ts
+MOD src/db/index.ts
+MOD src/db/persistence.ts
+MOD src/driver/compaction-controller.test.ts
+MOD src/driver/driver-characterization.test.ts
+MOD src/driver/probe-vs-primary.test.ts
+MOD src/driver/system-prompt.test.ts
+MOD src/media/runtime.ts
+MOD src/startup/index.ts
+MOD src/telegram/adaptation.ts
+MOD src/telegram/bot.ts
+MOD src/telegram/index.ts
+MOD src/telegram/manager.test.ts
+MOD src/telegram/manager.ts
+MOD src/telegram/message/resolve-metadata.test.ts
+MOD src/telegram/message/resolve-metadata.ts
+MOD src/telegram/message/teleproto.ts
+MOD src/telegram/message/types.ts
+DEL docs/content-aware-frame-selection.md
+DEL patches/lottie-frame.patch
+DEL prompts/animation-to-text-system.velin.md
+DEL prompts/custom-emoji-to-text-system.velin.md
+DEL prompts/sticker-animation-to-text-system.velin.md
+DEL scripts/test-animation-to-text.ts
+DEL src/media/animation-to-text-prompt.ts
+DEL src/media/animation-to-text.ts
+DEL src/media/custom-emoji-to-text-prompt.ts
+DEL src/media/custom-emoji-to-text.ts
+DEL src/media/frame-extractor.test.ts
+DEL src/media/frame-extractor.ts
+DEL src/telegram/post-startup.ts
+DEL src/types/ffprobe-static.d.ts
+DEL src/types/lottie-frame.d.ts
+
+# --- prompts and project guide ---
+MOD AGENTS.md
+MOD prompts/style-enforcements.md
+
+# --- upstream sync tooling ---
+FORK docs/upstream-sync.md
+FORK scripts/upstream-allow.txt
+FORK scripts/upstream-pin.txt
+FORK scripts/upstream-sync.sh

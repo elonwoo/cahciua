@@ -133,6 +133,8 @@ const config: Linter.Config[] = [
       '**/build/**',
       '**/coverage/**',
       'data/**',
+      // Upstream checkout used by scripts/upstream-sync.sh
+      '.worktrees/**',
       // Root config files (not in tsconfig include)
       'eslint.config.ts',
       'vitest.config.ts',
