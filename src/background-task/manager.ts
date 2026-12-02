@@ -13,6 +13,7 @@ import type { DB } from '../db/client';
 import { insertBackgroundTask, loadBackgroundTask, loadCompletedBackgroundTasks, loadIncompleteBackgroundTasks, markBackgroundTaskCompleted, updateBackgroundTaskCheckpoint } from '../db/persistence';
 import type { RenderedContext } from '../rendering/types';
 import type { RuntimeTaskCompletedEvent } from '../runtime-event';
+import { captureUtcOffset } from '../time';
 
 interface ManagedTask {
   id: number;
@@ -38,8 +39,6 @@ interface BackgroundTaskManagerDeps {
   retentionCount: number;
   logger: Logger;
 }
-
-const captureUtcOffset = (): number => -new Date().getTimezoneOffset();
 
 export const createBackgroundTaskManager = (deps: BackgroundTaskManagerDeps) => {
   const log = deps.logger.withContext('bg-task');

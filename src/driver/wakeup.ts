@@ -9,18 +9,10 @@ import type { ProbeResponseV2, ResolvedChatConfig, TurnResponseV2 } from './type
 import type { ActiveTaskInfo } from '../background-task/types';
 import { callLlm } from '../llm/call';
 import type { RenderedContext } from '../rendering/types';
+import { captureUtcOffset, formatTimestamp } from '../time';
 
-const localTimeNow = (): string => {
-  const now = new Date();
-  const offset = -now.getTimezoneOffset();
-  const sign = offset >= 0 ? '+' : '-';
-  const pad = (value: number): string => String(Math.abs(value)).padStart(2, '0');
-  const timezone = `${sign}${pad(Math.floor(Math.abs(offset) / 60))}:${pad(Math.abs(offset) % 60)}`;
-  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
-    .toISOString()
-    .slice(0, 19);
-  return `${local}${timezone}`;
-};
+/** Current wall-clock time in the process timezone, ISO 8601 with offset. */
+const localTimeNow = (): string => formatTimestamp(Math.floor(Date.now() / 1000), captureUtcOffset());
 
 export const executeWakeup = async (params: {
   chatId: string;

@@ -29,6 +29,7 @@ import {
 } from '../../telegram';
 import { createModerationService } from '../../telegram/moderation';
 import { createModerationApi } from '../../telegram/moderation-api';
+import { captureUtcOffset } from '../../time';
 import type { Registrar } from '../registrar';
 import { TOKENS } from '../tokens';
 
@@ -90,7 +91,7 @@ export const registerDriver = ({ get, register }: Registrar): void => {
       enabledChatIds: new Set(get(TOKENS.CHAT_IDS).filter(chatId => resolveChatConfig(config, chatId).tools.banSpammer)),
       publishDeletions: (chatId, messageIds) => {
         const receivedAtMs = Date.now();
-        const utcOffsetMin = -new Date(receivedAtMs).getTimezoneOffset();
+        const utcOffsetMin = captureUtcOffset();
         persistMessageDelete(db, { chatId, messageIds, receivedAtMs, utcOffsetMin });
         eventSink.accept({
           type: 'delete',

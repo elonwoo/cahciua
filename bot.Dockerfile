@@ -21,9 +21,15 @@ RUN pnpm build
 
 FROM debian:bookworm-slim
 
+# The service timezone is a product constant, not deployment configuration.
+# ENV covers Node; /etc/localtime covers child processes that do not inherit it.
+ENV TZ=Asia/Shanghai
+
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates openssh-client \
- && rm -rf /var/lib/apt/lists/*
+ && rm -rf /var/lib/apt/lists/* \
+ && ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
+ && printf 'Asia/Shanghai\n' > /etc/timezone
 
 COPY --from=node-source /usr/local/bin/node /usr/local/bin/node
 

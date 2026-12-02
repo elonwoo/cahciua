@@ -8,6 +8,7 @@ import type { TelegramManager } from './manager';
 import { renderMarkdownToTelegramHTML } from './markdown';
 import type { RuntimeConfig } from '../config/config';
 import type { SendMessageAttachment } from '../driver/tools';
+import { captureUtcOffset } from '../time';
 import type { Attachment } from './message/types';
 
 export const createTelegramDriverHooks = (deps: {
@@ -94,7 +95,7 @@ export const createTelegramDriverHooks = (deps: {
       })),
       source: 'bot',
       receivedAtMs: Date.now(),
-      utcOffsetMin: -new Date().getTimezoneOffset(),
+      utcOffsetMin: captureUtcOffset(),
     };
     const event = adaptMessage(message);
     event.isSelfSent = true;

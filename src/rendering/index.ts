@@ -3,6 +3,7 @@ import sharp from 'sharp';
 import type { RenderParams, RenderedContentPiece, RenderedContext, RenderedContextSegment } from './types';
 import type { CanonicalAttachment, CanonicalForwardInfo, CanonicalUser, ContentNode } from '../adaptation/types';
 import type { ICMessage, ICRuntimeEvent, ICSystemEvent, IntermediateContext } from '../projection/types';
+import { formatTimestamp } from '../time';
 
 export type { RenderParams, RenderedContentPiece, RenderedContext, RenderedContextSegment } from './types';
 
@@ -28,21 +29,6 @@ const formatForwardOrigin = (info: CanonicalForwardInfo, contactNames?: Map<stri
   ?? (info.fromUserId ? `user:${info.fromUserId}` : undefined)
   ?? (info.fromChatId ? `chat:${info.fromChatId}` : undefined)
   ?? 'unknown';
-
-const pad2 = (n: number): string => String(n).padStart(2, '0');
-
-const formatTimestamp = (epochSec: number, utcOffsetMin: number): string => {
-  // Shift to local time by adding offset, then read UTC accessors
-  const d = new Date((epochSec + utcOffsetMin * 60) * 1000);
-  const date = `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
-  const time = `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())}`;
-
-  const sign = utcOffsetMin >= 0 ? '+' : '-';
-  const abs = Math.abs(utcOffsetMin);
-  const offset = `${sign}${pad2(Math.floor(abs / 60))}:${pad2(abs % 60)}`;
-
-  return `${date}T${time}${offset}`;
-};
 
 // --- ContentNode → XML ---
 

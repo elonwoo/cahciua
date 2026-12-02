@@ -4,10 +4,17 @@ FROM node:22-bookworm-slim AS node-source
 
 FROM debian:bookworm-slim
 
+# The service timezone is a product constant, not deployment configuration.
+# SSH sessions do not inherit the container environment, so /etc/localtime is
+# what makes `date` agree with the timestamps the model sees.
+ENV TZ=Asia/Shanghai
+
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       openssh-server git curl ca-certificates jq ripgrep \
  && rm -rf /var/lib/apt/lists/* \
+ && ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
+ && printf 'Asia/Shanghai\n' > /etc/timezone \
  && mkdir -p /run/sshd \
  && ( grep -qE '^#?PasswordAuthentication' /etc/ssh/sshd_config || echo 'PasswordAuthentication no' >> /etc/ssh/sshd_config ) \
  && sed -i -E 's/^#?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config \

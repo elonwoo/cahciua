@@ -1,3 +1,4 @@
+import { captureUtcOffset } from '../time';
 import type { TelegramMessage, TelegramMessageDelete, TelegramMessageEdit } from './message/types';
 
 export interface IngressMetadata {
@@ -12,5 +13,5 @@ export type IngressTelegramMessageDelete = TelegramMessageDelete & IngressMetada
 export const captureIngressMetadata = <T>(value: T): T & IngressMetadata => ({
   ...value,
   receivedAtMs: (value as T & Partial<IngressMetadata>).receivedAtMs ?? Date.now(),
-  utcOffsetMin: (value as T & Partial<IngressMetadata>).utcOffsetMin ?? -new Date().getTimezoneOffset(),
+  utcOffsetMin: (value as T & Partial<IngressMetadata>).utcOffsetMin ?? captureUtcOffset(),
 });

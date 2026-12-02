@@ -78,7 +78,7 @@ Every canonical event carries:
 
 - `receivedAtMs`: local ingress time captured before asynchronous transforms; ordering source of truth.
 - `timestampSec`: Telegram server time shown to the model.
-- `utcOffsetMin`: local offset captured at ingress for rendered timestamps.
+- `utcOffsetMin`: local offset captured at ingress for rendered timestamps. Both images pin the process timezone to `Asia/Shanghai` through `TZ` and `/etc/localtime`; it is a product constant, not a config item.
 
 DB replay orders by `(received_at, id)`.
 
