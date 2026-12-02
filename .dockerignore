@@ -9,6 +9,7 @@ coverage
 
 # Version control and OS noise
 .git
+.worktrees
 .DS_Store
 
 # Local runtime state and secrets
